@@ -137,6 +137,7 @@ export default function UserManagement() {
         body: JSON.stringify({
           ...formData,
           role_id: parseInt(formData.role_id),
+          permissions: selectedPermissions,
         }),
       });
 
