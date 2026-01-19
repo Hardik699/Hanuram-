@@ -370,28 +370,38 @@ export default function UserManagement() {
                   Permissions for Selected Role
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {permissions.map((perm, idx) => (
-                    <div
-                      key={`perm-${perm.permission_id}-${idx}`}
-                      onClick={() => handleTogglePermission(perm.permission_id)}
-                      className="flex items-start gap-3 p-3 rounded cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors border border-transparent hover:border-slate-300 dark:hover:border-slate-500"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={selectedPermissions.includes(perm.permission_id)}
-                        onChange={() => handleTogglePermission(perm.permission_id)}
-                        className="w-5 h-5 rounded border-2 border-teal-500 mt-0.5 flex-shrink-0 cursor-pointer accent-teal-500"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                          {perm.description}
-                        </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          {perm.permission_key}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
+                  {permissions.map((perm, idx) => {
+                    const isChecked = selectedPermissions.includes(perm.permission_id);
+                    return (
+                      <label
+                        key={`perm-${perm.permission_id}-${idx}`}
+                        className={`flex items-start gap-3 p-3 rounded cursor-pointer transition-all border ${
+                          isChecked
+                            ? "bg-teal-50 dark:bg-teal-900/30 border-teal-300 dark:border-teal-700"
+                            : "border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700/50"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => handleTogglePermission(perm.permission_id)}
+                          className="w-5 h-5 rounded border-2 border-teal-500 mt-0.5 flex-shrink-0 cursor-pointer accent-teal-500"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p className={`text-sm font-medium ${
+                            isChecked
+                              ? "text-teal-700 dark:text-teal-300"
+                              : "text-slate-700 dark:text-slate-300"
+                          }`}>
+                            {perm.description}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {perm.permission_key}
+                          </p>
+                        </div>
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
 
