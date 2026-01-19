@@ -368,9 +368,9 @@ export default function UserManagement() {
                   Permissions for Selected Role
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {permissions.map((perm) => (
+                  {permissions.map((perm, idx) => (
                     <div
-                      key={perm.permission_id}
+                      key={`perm-${perm.permission_id}-${idx}`}
                       onClick={() => handleTogglePermission(perm.permission_id)}
                       className="flex items-start gap-3 p-3 rounded cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors border border-transparent hover:border-slate-300 dark:hover:border-slate-500"
                     >
