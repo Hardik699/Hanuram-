@@ -146,6 +146,7 @@ export default function UserManagement() {
         setMessage("User created successfully");
         setMessageType("success");
         setFormData({ username: "", email: "", password: "", role_id: "2" });
+        setSelectedPermissions([]);
         setShowForm(false);
         fetchUsers();
       } else {
