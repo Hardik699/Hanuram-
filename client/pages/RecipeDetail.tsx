@@ -247,7 +247,7 @@ export default function RecipeDetail() {
 
   const fetchVendorPricesForRawMaterial = async (rawMaterialId: string) => {
     try {
-      const response = await fetch(`/api/raw-materials/${rawMaterialId}/vendors`);
+      const response = await fetch(`/api/raw-materials/${rawMaterialId}/vendor-prices`);
       const data = await response.json();
       if (data.success && Array.isArray(data.data)) {
         setVendorPrices(data.data);
