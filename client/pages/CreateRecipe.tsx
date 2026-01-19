@@ -272,6 +272,60 @@ export default function CreateRecipe() {
     setRecipeItems(recipeItems.filter((_, i) => i !== index));
   };
 
+  const handleStartEditItem = (index: number) => {
+    const item = recipeItems[index];
+    setEditingItemIndex(index);
+    setEditItemForm({
+      quantity: item.quantity.toString(),
+      unitId: item.unitId || "",
+      price: item.price.toString(),
+    });
+  };
+
+  const handleSaveEditItem = () => {
+    const newErrors: Record<string, string> = {};
+    if (!editItemForm.quantity || Number(editItemForm.quantity) <= 0)
+      newErrors.quantity = "Quantity must be greater than 0";
+    if (!editItemForm.price || Number(editItemForm.price) < 0)
+      newErrors.price = "Valid price is required";
+
+    if (Object.keys(newErrors).length > 0) {
+      setItemErrors(newErrors);
+      return;
+    }
+
+    if (editingItemIndex === null) return;
+
+    const updatedItems = [...recipeItems];
+    const item = updatedItems[editingItemIndex];
+    const newQuantity = Number(editItemForm.quantity);
+    const newPrice = Number(editItemForm.price);
+    const totalPrice = newQuantity * newPrice;
+
+    updatedItems[editingItemIndex] = {
+      ...item,
+      quantity: newQuantity,
+      unitId: editItemForm.unitId || item.unitId,
+      unitName: editItemForm.unitId
+        ? units.find((u) => u._id === editItemForm.unitId)?.name ||
+          item.unitName
+        : item.unitName,
+      price: newPrice,
+      totalPrice: parseFloat(totalPrice.toFixed(2)),
+    };
+
+    setRecipeItems(updatedItems);
+    setEditingItemIndex(null);
+    setEditItemForm({ quantity: "", unitId: "", price: "" });
+    setItemErrors({});
+  };
+
+  const handleCancelEditItem = () => {
+    setEditingItemIndex(null);
+    setEditItemForm({ quantity: "", unitId: "", price: "" });
+    setItemErrors({});
+  };
+
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
 
