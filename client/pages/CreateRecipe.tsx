@@ -83,6 +83,12 @@ export default function CreateRecipe() {
   const [filterSubCategoryForRM, setFilterSubCategoryForRM] = useState("");
   const [filterSearchRM, setFilterSearchRM] = useState("");
   const [selectedRMForItem, setSelectedRMForItem] = useState("");
+  const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
+  const [editItemForm, setEditItemForm] = useState({
+    quantity: "",
+    unitId: "",
+    price: "",
+  });
 
   const [formData, setFormData] = useState({
     name: "",
@@ -182,8 +188,21 @@ export default function CreateRecipe() {
             yield: recipe.yield?.toString() || "",
             moisturePercentage: recipe.moisturePercentage?.toString() || "",
           });
-          if (recipe.items) {
-            setRecipeItems(recipe.items);
+
+          // Fetch recipe items separately
+          try {
+            const itemsResponse = await fetch(`/api/recipes/${recipeId}/items`);
+            const itemsData = await itemsResponse.json();
+            if (itemsData.success && Array.isArray(itemsData.data)) {
+              setRecipeItems(itemsData.data);
+            } else if (recipe.items) {
+              setRecipeItems(recipe.items);
+            }
+          } catch (itemsError) {
+            console.error("Error fetching recipe items:", itemsError);
+            if (recipe.items) {
+              setRecipeItems(recipe.items);
+            }
           }
         } else {
           navigate("/rmc");
@@ -264,6 +283,60 @@ export default function CreateRecipe() {
 
   const handleRemoveItem = (index: number) => {
     setRecipeItems(recipeItems.filter((_, i) => i !== index));
+  };
+
+  const handleStartEditItem = (index: number) => {
+    const item = recipeItems[index];
+    setEditingItemIndex(index);
+    setEditItemForm({
+      quantity: item.quantity.toString(),
+      unitId: item.unitId || "",
+      price: item.price.toString(),
+    });
+  };
+
+  const handleSaveEditItem = () => {
+    const newErrors: Record<string, string> = {};
+    if (!editItemForm.quantity || Number(editItemForm.quantity) <= 0)
+      newErrors.quantity = "Quantity must be greater than 0";
+    if (!editItemForm.price || Number(editItemForm.price) < 0)
+      newErrors.price = "Valid price is required";
+
+    if (Object.keys(newErrors).length > 0) {
+      setItemErrors(newErrors);
+      return;
+    }
+
+    if (editingItemIndex === null) return;
+
+    const updatedItems = [...recipeItems];
+    const item = updatedItems[editingItemIndex];
+    const newQuantity = Number(editItemForm.quantity);
+    const newPrice = Number(editItemForm.price);
+    const totalPrice = newQuantity * newPrice;
+
+    updatedItems[editingItemIndex] = {
+      ...item,
+      quantity: newQuantity,
+      unitId: editItemForm.unitId || item.unitId,
+      unitName: editItemForm.unitId
+        ? units.find((u) => u._id === editItemForm.unitId)?.name ||
+          item.unitName
+        : item.unitName,
+      price: newPrice,
+      totalPrice: parseFloat(totalPrice.toFixed(2)),
+    };
+
+    setRecipeItems(updatedItems);
+    setEditingItemIndex(null);
+    setEditItemForm({ quantity: "", unitId: "", price: "" });
+    setItemErrors({});
+  };
+
+  const handleCancelEditItem = () => {
+    setEditingItemIndex(null);
+    setEditItemForm({ quantity: "", unitId: "", price: "" });
+    setItemErrors({});
   };
 
   const validateForm = () => {
@@ -626,12 +699,16 @@ export default function CreateRecipe() {
                         setSelectedRMForItem(rmId);
                         // Auto-fill unit and price
                         if (rmId) {
-                          const selectedRM = rawMaterials.find((rm) => rm._id === rmId);
+                          const selectedRM = rawMaterials.find(
+                            (rm) => rm._id === rmId,
+                          );
                           if (selectedRM) {
                             setItemForm((prev) => ({
                               ...prev,
                               unitId: selectedRM.unitId || "",
-                              price: selectedRM.lastAddedPrice ? selectedRM.lastAddedPrice.toString() : "0",
+                              price: selectedRM.lastAddedPrice
+                                ? selectedRM.lastAddedPrice.toString()
+                                : "0",
                             }));
                           }
                         } else {
@@ -801,7 +878,7 @@ export default function CreateRecipe() {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[800px]">
+                  <table className="w-full min-w-[900px]">
                     <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
                       <tr>
                         <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
@@ -820,7 +897,7 @@ export default function CreateRecipe() {
                           Total
                         </th>
                         <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                          Action
+                          Actions
                         </th>
                       </tr>
                     </thead>
@@ -828,32 +905,126 @@ export default function CreateRecipe() {
                       {recipeItems.map((item, index) => (
                         <tr
                           key={index}
-                          className="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors"
+                          className={`transition-colors ${
+                            editingItemIndex === index
+                              ? "bg-blue-50 dark:bg-blue-900/20"
+                              : "hover:bg-slate-50 dark:hover:bg-slate-700/30"
+                          }`}
                         >
                           <td className="px-4 py-3 text-sm font-medium text-slate-900 dark:text-white">
                             {item.rawMaterialName} ({item.rawMaterialCode})
                           </td>
                           <td className="px-4 py-3 text-sm text-slate-900 dark:text-white">
-                            {item.quantity}
+                            {editingItemIndex === index ? (
+                              <input
+                                type="number"
+                                value={editItemForm.quantity}
+                                onChange={(e) =>
+                                  setEditItemForm({
+                                    ...editItemForm,
+                                    quantity: e.target.value,
+                                  })
+                                }
+                                className={`w-20 px-2 py-1 rounded border ${
+                                  itemErrors.quantity
+                                    ? "border-red-500"
+                                    : "border-slate-300 dark:border-slate-600"
+                                } bg-white dark:bg-slate-700 text-slate-900 dark:text-white`}
+                              />
+                            ) : (
+                              item.quantity
+                            )}
                           </td>
                           <td className="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">
-                            {item.unitName || "-"}
+                            {editingItemIndex === index ? (
+                              <select
+                                value={editItemForm.unitId}
+                                onChange={(e) =>
+                                  setEditItemForm({
+                                    ...editItemForm,
+                                    unitId: e.target.value,
+                                  })
+                                }
+                                className="px-2 py-1 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm"
+                              >
+                                <option value="">Default</option>
+                                {units.map((unit) => (
+                                  <option key={unit._id} value={unit._id}>
+                                    {unit.name}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              item.unitName || "-"
+                            )}
                           </td>
                           <td className="px-4 py-3 text-sm text-teal-600 dark:text-teal-400 font-semibold">
-                            ₹{item.price.toFixed(2)}
+                            {editingItemIndex === index ? (
+                              <input
+                                type="number"
+                                step="0.01"
+                                value={editItemForm.price}
+                                onChange={(e) =>
+                                  setEditItemForm({
+                                    ...editItemForm,
+                                    price: e.target.value,
+                                  })
+                                }
+                                className={`w-24 px-2 py-1 rounded border ${
+                                  itemErrors.price
+                                    ? "border-red-500"
+                                    : "border-slate-300 dark:border-slate-600"
+                                } bg-white dark:bg-slate-700 text-slate-900 dark:text-white`}
+                              />
+                            ) : (
+                              `₹${item.price.toFixed(2)}`
+                            )}
                           </td>
                           <td className="px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white">
-                            ₹{item.totalPrice.toFixed(2)}
+                            {editingItemIndex === index
+                              ? `₹${(Number(editItemForm.quantity) * Number(editItemForm.price)).toFixed(2)}`
+                              : `₹${item.totalPrice.toFixed(2)}`}
                           </td>
-                          <td className="px-4 py-3 text-sm">
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveItem(index)}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 rounded hover:bg-red-200 dark:hover:bg-red-800 transition-colors"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                              Remove
-                            </button>
+                          <td className="px-4 py-3 text-sm space-x-2 flex">
+                            {editingItemIndex === index ? (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={handleSaveEditItem}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded hover:bg-green-200 dark:hover:bg-green-800 transition-colors"
+                                >
+                                  <Check className="w-4 h-4" />
+                                  Save
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={handleCancelEditItem}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors"
+                                >
+                                  <X className="w-4 h-4" />
+                                  Cancel
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleStartEditItem(index)}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors"
+                                >
+                                  <Edit2 className="w-4 h-4" />
+                                  Edit
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveItem(index)}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 rounded hover:bg-red-200 dark:hover:bg-red-800 transition-colors"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                  Remove
+                                </button>
+                              </>
+                            )}
                           </td>
                         </tr>
                       ))}

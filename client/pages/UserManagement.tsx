@@ -44,10 +44,11 @@ export default function UserManagement() {
   const [showForm, setShowForm] = useState(false);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"success" | "error">(
-    "success"
+    "success",
   );
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [selectedPermissions, setSelectedPermissions] = useState<number[]>([]);
 
   const [formData, setFormData] = useState({
     username: "",
@@ -121,7 +122,11 @@ export default function UserManagement() {
     e.preventDefault();
     setMessage("");
 
-    if (!formData.username.trim() || !formData.email.trim() || !formData.password) {
+    if (
+      !formData.username.trim() ||
+      !formData.email.trim() ||
+      !formData.password
+    ) {
       setMessage("All fields are required");
       setMessageType("error");
       return;
@@ -136,6 +141,7 @@ export default function UserManagement() {
         body: JSON.stringify({
           ...formData,
           role_id: parseInt(formData.role_id),
+          permissions: selectedPermissions,
         }),
       });
 
@@ -145,6 +151,7 @@ export default function UserManagement() {
         setMessage("User created successfully");
         setMessageType("success");
         setFormData({ username: "", email: "", password: "", role_id: "2" });
+        setSelectedPermissions([]);
         setShowForm(false);
         fetchUsers();
       } else {
@@ -161,7 +168,7 @@ export default function UserManagement() {
   const handleDeleteUser = async (userId: string, username: string) => {
     if (
       !window.confirm(
-        `Are you sure you want to delete user "${username}"? This action cannot be undone.`
+        `Are you sure you want to delete user "${username}"? This action cannot be undone.`,
       )
     ) {
       return;
@@ -220,9 +227,17 @@ export default function UserManagement() {
     return roles.find((r) => r.role_id === roleId)?.role_name || "Unknown";
   };
 
+  const handleTogglePermission = (permissionId: number) => {
+    setSelectedPermissions((prev) =>
+      prev.includes(permissionId)
+        ? prev.filter((id) => id !== permissionId)
+        : [...prev, permissionId],
+    );
+  };
+
   const paginatedUsers = users.slice(
     (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
+    currentPage * itemsPerPage,
   );
 
   const totalPages = Math.ceil(users.length / itemsPerPage);
@@ -338,13 +353,17 @@ export default function UserManagement() {
                   </label>
                   <select
                     value={formData.role_id}
-                    onChange={(e) =>
-                      setFormData({ ...formData, role_id: e.target.value })
-                    }
+                    onChange={(e) => {
+                      setFormData({ ...formData, role_id: e.target.value });
+                      setSelectedPermissions([]);
+                    }}
                     className="w-full px-4 py-2.5 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                   >
-                    {roles.map((role) => (
-                      <option key={role.role_id} value={role.role_id}>
+                    {roles.map((role, idx) => (
+                      <option
+                        key={`role-${role.role_id}-${idx}`}
+                        value={role.role_id}
+                      >
                         {role.role_name}
                       </option>
                     ))}
@@ -358,22 +377,44 @@ export default function UserManagement() {
                   Permissions for Selected Role
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {permissions.map((perm) => (
-                    <div
-                      key={perm.permission_id}
-                      className="flex items-start gap-3 p-2 rounded hover:bg-slate-100 dark:hover:bg-slate-600/50 transition-colors"
-                    >
-                      <div className="w-5 h-5 rounded border-2 border-teal-500 bg-teal-50 dark:bg-teal-900/30 mt-0.5 flex-shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                          {perm.description}
-                        </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          {perm.permission_key}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
+                  {permissions.map((perm, idx) => {
+                    const isChecked = selectedPermissions.includes(
+                      perm.permission_id,
+                    );
+                    return (
+                      <label
+                        key={`perm-${perm.permission_id}-${idx}`}
+                        className={`flex items-start gap-3 p-3 rounded cursor-pointer transition-all border ${
+                          isChecked
+                            ? "bg-teal-50 dark:bg-teal-900/30 border-teal-300 dark:border-teal-700"
+                            : "border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700/50"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() =>
+                            handleTogglePermission(perm.permission_id)
+                          }
+                          className="w-5 h-5 rounded border-2 border-teal-500 mt-0.5 flex-shrink-0 cursor-pointer accent-teal-500"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p
+                            className={`text-sm font-medium ${
+                              isChecked
+                                ? "text-teal-700 dark:text-teal-300"
+                                : "text-slate-700 dark:text-slate-300"
+                            }`}
+                          >
+                            {perm.description}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {perm.permission_key}
+                          </p>
+                        </div>
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -386,7 +427,10 @@ export default function UserManagement() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setShowForm(false)}
+                  onClick={() => {
+                    setShowForm(false);
+                    setSelectedPermissions([]);
+                  }}
                   className="flex-1 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-900 dark:text-white font-semibold py-2.5 px-4 rounded-lg transition-colors"
                 >
                   Cancel
@@ -511,9 +555,15 @@ export default function UserManagement() {
                     }}
                     className="px-3 py-1.5 rounded-md bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50"
                   >
-                    <option key="10" value="10">10</option>
-                    <option key="20" value="20">20</option>
-                    <option key="30" value="30">30</option>
+                    <option key="items-10" value="10">
+                      10
+                    </option>
+                    <option key="items-20" value="20">
+                      20
+                    </option>
+                    <option key="items-30" value="30">
+                      30
+                    </option>
                   </select>
                 </div>
 
