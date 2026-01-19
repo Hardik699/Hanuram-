@@ -245,6 +245,21 @@ export default function RecipeDetail() {
     }
   };
 
+  const fetchVendorPricesForRawMaterial = async (rawMaterialId: string) => {
+    try {
+      const response = await fetch(`/api/raw-materials/${rawMaterialId}/vendors`);
+      const data = await response.json();
+      if (data.success && Array.isArray(data.data)) {
+        setVendorPrices(data.data);
+      } else {
+        setVendorPrices([]);
+      }
+    } catch (error) {
+      console.error("Error fetching vendor prices:", error);
+      setVendorPrices([]);
+    }
+  };
+
   const handleDeleteRecipe = async () => {
     if (!deletePassword) {
       setDeleteError("Password is required");
