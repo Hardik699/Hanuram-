@@ -83,6 +83,12 @@ export default function CreateRecipe() {
   const [filterSubCategoryForRM, setFilterSubCategoryForRM] = useState("");
   const [filterSearchRM, setFilterSearchRM] = useState("");
   const [selectedRMForItem, setSelectedRMForItem] = useState("");
+  const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
+  const [editItemForm, setEditItemForm] = useState({
+    quantity: "",
+    unitId: "",
+    price: "",
+  });
 
   const [formData, setFormData] = useState({
     name: "",
