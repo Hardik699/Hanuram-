@@ -895,11 +895,16 @@ export default function RecipeDetail() {
       {/* Change Vendor Modal */}
       {showChangeVendorModal && selectedItemForVendor && (
         <Modal onClose={() => setShowChangeVendorModal(false)}>
-          <div className="bg-card rounded-lg max-w-2xl max-h-96 overflow-y-auto border border-slate-200 dark:border-slate-700">
+          <div className="bg-card rounded-lg max-w-2xl max-h-[600px] overflow-y-auto border border-slate-200 dark:border-slate-700">
             <div className="p-6 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between sticky top-0 bg-card">
-              <h2 className="text-xl font-semibold">
-                Change Vendor - {selectedItemForVendor.rawMaterialName}
-              </h2>
+              <div>
+                <h2 className="text-xl font-semibold">
+                  Change Vendor - {selectedItemForVendor.rawMaterialName}
+                </h2>
+                <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                  Code: {selectedItemForVendor.rawMaterialCode}
+                </p>
+              </div>
               <button
                 onClick={() => setShowChangeVendorModal(false)}
                 className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
@@ -907,20 +912,97 @@ export default function RecipeDetail() {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-6 space-y-2">
-              {vendors.map((vendor) => (
-                <div
-                  key={vendor._id}
-                  className="border border-slate-200 dark:border-slate-700 rounded-lg p-4 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors"
-                  onClick={() => {
-                    handleChangeVendor(vendor._id, 0);
-                  }}
-                >
-                  <p className="font-semibold text-slate-900 dark:text-white">{vendor.name}</p>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">{vendor.email}</p>
-                  <p className="text-sm text-slate-600 dark:text-slate-400">{vendor.phone}</p>
+
+            {/* Current Item Information */}
+            <div className="p-6 border-b border-slate-200 dark:border-slate-700 bg-blue-50 dark:bg-blue-900/20">
+              <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
+                Current Information
+              </h3>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Quantity</p>
+                  <p className="font-semibold text-slate-900 dark:text-white">
+                    {selectedItemForVendor.quantity} {selectedItemForVendor.unitName}
+                  </p>
                 </div>
-              ))}
+                <div>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Current Price</p>
+                  <p className="font-semibold text-teal-600 dark:text-teal-400">
+                    ₹{selectedItemForVendor.price.toFixed(2)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Total Cost</p>
+                  <p className="font-semibold text-slate-900 dark:text-white">
+                    ₹{selectedItemForVendor.totalPrice.toFixed(2)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Current Vendor</p>
+                  <p className="font-semibold text-slate-900 dark:text-white">
+                    {selectedItemForVendor.vendorName || "-"}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Vendor List */}
+            <div className="p-6 space-y-3">
+              <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
+                Select New Vendor
+              </h3>
+              {vendors.map((vendor) => {
+                const isCurrentVendor =
+                  selectedItemForVendor.vendorId === vendor._id ||
+                  selectedItemForVendor.vendorName === vendor.name;
+                return (
+                  <div
+                    key={vendor._id}
+                    className={`border rounded-lg p-4 cursor-pointer transition-all ${
+                      isCurrentVendor
+                        ? "border-teal-500 bg-teal-50 dark:bg-teal-900/20"
+                        : "border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50"
+                    }`}
+                    onClick={() => {
+                      handleChangeVendor(vendor._id, selectedItemForVendor.price);
+                    }}
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <p
+                          className={`font-semibold ${
+                            isCurrentVendor
+                              ? "text-teal-700 dark:text-teal-300"
+                              : "text-slate-900 dark:text-white"
+                          }`}
+                        >
+                          {vendor.name}
+                          {isCurrentVendor && (
+                            <span className="ml-2 text-xs bg-teal-600 text-white px-2 py-1 rounded">
+                              Current
+                            </span>
+                          )}
+                        </p>
+                        {vendor.contactPerson && (
+                          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                            Contact: {vendor.contactPerson}
+                          </p>
+                        )}
+                        {vendor.email && (
+                          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                            {vendor.email}
+                          </p>
+                        )}
+                        {vendor.phone && (
+                          <p className="text-sm text-slate-600 dark:text-slate-400">
+                            {vendor.phone}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </Modal>
