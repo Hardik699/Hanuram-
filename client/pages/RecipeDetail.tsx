@@ -105,7 +105,9 @@ export default function RecipeDetail() {
   const [logs, setLogs] = useState<RecipeLog[]>([]);
 
   // UI State
-  const [activeTab, setActiveTab] = useState<"information" | "quotation" | "history">("information");
+  const [activeTab, setActiveTab] = useState<
+    "information" | "quotation" | "history"
+  >("information");
   const [loading, setLoading] = useState(true);
   const [showLogsModal, setShowLogsModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -113,7 +115,8 @@ export default function RecipeDetail() {
   const [deleteError, setDeleteError] = useState("");
   const [showQuotationForm, setShowQuotationForm] = useState(false);
   const [showChangeVendorModal, setShowChangeVendorModal] = useState(false);
-  const [selectedItemForVendor, setSelectedItemForVendor] = useState<RecipeItem | null>(null);
+  const [selectedItemForVendor, setSelectedItemForVendor] =
+    useState<RecipeItem | null>(null);
   const [vendorPrices, setVendorPrices] = useState<VendorPrice[]>([]);
 
   // Quotation Form
@@ -126,7 +129,9 @@ export default function RecipeDetail() {
     phoneNumber: "",
     email: "",
   });
-  const [quotationErrors, setQuotationErrors] = useState<Record<string, string>>({});
+  const [quotationErrors, setQuotationErrors] = useState<
+    Record<string, string>
+  >({});
 
   useEffect(() => {
     const token = localStorage.getItem("auth_token");
@@ -173,7 +178,9 @@ export default function RecipeDetail() {
           const itemsResponse = await fetch(`/api/recipes/${recipeId}/items`);
           const itemsData = await itemsResponse.json();
           if (itemsData.success) {
-            setRecipe((prev) => prev ? { ...prev, items: itemsData.data } : null);
+            setRecipe((prev) =>
+              prev ? { ...prev, items: itemsData.data } : null,
+            );
           }
         }
       }
@@ -211,7 +218,12 @@ export default function RecipeDetail() {
 
         if (!response.ok) {
           const errorText = await response.text();
-          console.error("Failed to fetch quotations - Status:", response.status, "Response:", errorText);
+          console.error(
+            "Failed to fetch quotations - Status:",
+            response.status,
+            "Response:",
+            errorText,
+          );
           return;
         }
 
@@ -247,7 +259,9 @@ export default function RecipeDetail() {
 
   const fetchVendorPricesForRawMaterial = async (rawMaterialId: string) => {
     try {
-      const response = await fetch(`/api/raw-materials/${rawMaterialId}/vendor-prices`);
+      const response = await fetch(
+        `/api/raw-materials/${rawMaterialId}/vendor-prices`,
+      );
       const data = await response.json();
       if (data.success && Array.isArray(data.data)) {
         setVendorPrices(data.data);
@@ -339,7 +353,7 @@ export default function RecipeDetail() {
             rawMaterialId: selectedItemForVendor.rawMaterialId,
             changedBy: localStorage.getItem("username") || "System",
           }),
-        }
+        },
       );
 
       const data = await response.json();
@@ -417,7 +431,9 @@ export default function RecipeDetail() {
               </tr>
             </thead>
             <tbody>
-              ${recipe.items?.map((item) => `
+              ${recipe.items
+                ?.map(
+                  (item) => `
                 <tr>
                   <td>${item.rawMaterialName}<br><small>${item.rawMaterialCode}</small></td>
                   <td>${item.quantity}</td>
@@ -425,7 +441,9 @@ export default function RecipeDetail() {
                   <td style="text-align: right;">₹${item.price.toFixed(2)}</td>
                   <td style="text-align: right;">₹${item.totalPrice.toFixed(2)}</td>
                 </tr>
-              `).join("")}
+              `,
+                )
+                .join("")}
             </tbody>
           </table>
 
@@ -562,7 +580,9 @@ export default function RecipeDetail() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Moisture %</p>
-                  <p className="font-semibold">{recipe.moisturePercentage || "-"}%</p>
+                  <p className="font-semibold">
+                    {recipe.moisturePercentage || "-"}%
+                  </p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Unit</p>
@@ -570,10 +590,14 @@ export default function RecipeDetail() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Total RM Cost</p>
-                  <p className="font-semibold text-green-600">₹{totalRMCost.toFixed(2)}</p>
+                  <p className="font-semibold text-green-600">
+                    ₹{totalRMCost.toFixed(2)}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Price per Unit</p>
+                  <p className="text-sm text-muted-foreground">
+                    Price per Unit
+                  </p>
                   <p className="font-semibold text-green-600">
                     ₹{pricePerUnit.toFixed(2)}/{recipe.unitName}
                   </p>
@@ -588,23 +612,46 @@ export default function RecipeDetail() {
                 <table className="w-full">
                   <thead className="bg-slate-100 dark:bg-slate-700 border-b border-slate-200 dark:border-slate-600">
                     <tr>
-                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">Raw Material</th>
-                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">Qty</th>
-                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">Unit</th>
-                      <th className="text-right py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">Unit Price</th>
-                      <th className="text-right py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">Total</th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">
+                        Raw Material
+                      </th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">
+                        Qty
+                      </th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">
+                        Unit
+                      </th>
+                      <th className="text-right py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">
+                        Unit Price
+                      </th>
+                      <th className="text-right py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">
+                        Total
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                     {recipe.items?.map((item, idx) => (
-                      <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                      <tr
+                        key={idx}
+                        className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                      >
                         <td className="py-4 px-4">
-                          <p className="font-medium text-slate-900 dark:text-white">{item.rawMaterialName}</p>
-                          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">{item.rawMaterialCode}</p>
+                          <p className="font-medium text-slate-900 dark:text-white">
+                            {item.rawMaterialName}
+                          </p>
+                          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                            {item.rawMaterialCode}
+                          </p>
                         </td>
-                        <td className="py-4 px-4 text-slate-700 dark:text-slate-300 font-medium">{item.quantity}</td>
-                        <td className="py-4 px-4 text-slate-700 dark:text-slate-300">{item.unitName || "-"}</td>
-                        <td className="py-4 px-4 text-right text-slate-900 dark:text-white font-medium">₹{item.price.toFixed(2)}</td>
+                        <td className="py-4 px-4 text-slate-700 dark:text-slate-300 font-medium">
+                          {item.quantity}
+                        </td>
+                        <td className="py-4 px-4 text-slate-700 dark:text-slate-300">
+                          {item.unitName || "-"}
+                        </td>
+                        <td className="py-4 px-4 text-right text-slate-900 dark:text-white font-medium">
+                          ₹{item.price.toFixed(2)}
+                        </td>
                         <td className="py-4 px-4 text-right font-semibold text-teal-600 dark:text-teal-400">
                           ₹{item.totalPrice.toFixed(2)}
                         </td>
@@ -617,11 +664,17 @@ export default function RecipeDetail() {
               {/* Summary */}
               <div className="flex justify-end gap-8 mt-6 pt-6 border-t border-slate-200 dark:border-slate-700">
                 <div className="text-right">
-                  <p className="text-sm text-slate-600 dark:text-slate-400 mb-1">Total RM Cost</p>
-                  <p className="text-xl font-bold text-green-600 dark:text-green-400">₹{totalRMCost.toFixed(2)}</p>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 mb-1">
+                    Total RM Cost
+                  </p>
+                  <p className="text-xl font-bold text-green-600 dark:text-green-400">
+                    ₹{totalRMCost.toFixed(2)}
+                  </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm text-slate-600 dark:text-slate-400 mb-1">Per Unit Price</p>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 mb-1">
+                    Per Unit Price
+                  </p>
                   <p className="text-xl font-bold text-green-600 dark:text-green-400">
                     ₹{pricePerUnit.toFixed(2)}/{recipe.unitName}
                   </p>
@@ -650,7 +703,9 @@ export default function RecipeDetail() {
               <div className="bg-card rounded-lg p-6 border">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-sm font-medium">Company Name *</label>
+                    <label className="text-sm font-medium">
+                      Company Name *
+                    </label>
                     <input
                       type="text"
                       value={quotationForm.companyName}
@@ -670,7 +725,10 @@ export default function RecipeDetail() {
                       type="text"
                       value={quotationForm.reason}
                       onChange={(e) =>
-                        setQuotationForm({ ...quotationForm, reason: e.target.value })
+                        setQuotationForm({
+                          ...quotationForm,
+                          reason: e.target.value,
+                        })
                       }
                       className="w-full mt-1 px-3 py-2 border rounded-md bg-input"
                       placeholder="Enter reason"
@@ -682,7 +740,10 @@ export default function RecipeDetail() {
                       type="number"
                       value={quotationForm.quantity}
                       onChange={(e) =>
-                        setQuotationForm({ ...quotationForm, quantity: e.target.value })
+                        setQuotationForm({
+                          ...quotationForm,
+                          quantity: e.target.value,
+                        })
                       }
                       className="w-full mt-1 px-3 py-2 border rounded-md bg-input"
                       placeholder="Enter quantity"
@@ -694,13 +755,18 @@ export default function RecipeDetail() {
                       type="date"
                       value={quotationForm.date}
                       onChange={(e) =>
-                        setQuotationForm({ ...quotationForm, date: e.target.value })
+                        setQuotationForm({
+                          ...quotationForm,
+                          date: e.target.value,
+                        })
                       }
                       className="w-full mt-1 px-3 py-2 border rounded-md bg-input"
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-medium">Phone Number *</label>
+                    <label className="text-sm font-medium">
+                      Phone Number *
+                    </label>
                     <input
                       type="tel"
                       value={quotationForm.phoneNumber}
@@ -720,7 +786,10 @@ export default function RecipeDetail() {
                       type="email"
                       value={quotationForm.email}
                       onChange={(e) =>
-                        setQuotationForm({ ...quotationForm, email: e.target.value })
+                        setQuotationForm({
+                          ...quotationForm,
+                          email: e.target.value,
+                        })
                       }
                       className="w-full mt-1 px-3 py-2 border rounded-md bg-input"
                       placeholder="Enter email"
@@ -729,7 +798,11 @@ export default function RecipeDetail() {
                 </div>
 
                 <div className="flex gap-2 mt-4">
-                  <Button onClick={handleAddQuotation} variant="default" size="sm">
+                  <Button
+                    onClick={handleAddQuotation}
+                    variant="default"
+                    size="sm"
+                  >
                     Create Quotation
                   </Button>
                   <Button
@@ -750,24 +823,49 @@ export default function RecipeDetail() {
                 <table className="w-full">
                   <thead className="bg-slate-100 dark:bg-slate-700 border-b border-slate-200 dark:border-slate-600">
                     <tr>
-                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">Raw Material</th>
-                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">Qty</th>
-                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">Unit</th>
-                      <th className="text-right py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">Unit Price</th>
-                      <th className="text-right py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">Total</th>
-                      <th className="text-center py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">Action</th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">
+                        Raw Material
+                      </th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">
+                        Qty
+                      </th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">
+                        Unit
+                      </th>
+                      <th className="text-right py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">
+                        Unit Price
+                      </th>
+                      <th className="text-right py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">
+                        Total
+                      </th>
+                      <th className="text-center py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">
+                        Action
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                     {recipe.items?.map((item, idx) => (
-                      <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                      <tr
+                        key={idx}
+                        className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                      >
                         <td className="py-4 px-4">
-                          <p className="font-medium text-slate-900 dark:text-white">{item.rawMaterialName}</p>
-                          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">{item.rawMaterialCode}</p>
+                          <p className="font-medium text-slate-900 dark:text-white">
+                            {item.rawMaterialName}
+                          </p>
+                          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                            {item.rawMaterialCode}
+                          </p>
                         </td>
-                        <td className="py-4 px-4 text-slate-700 dark:text-slate-300 font-medium">{item.quantity}</td>
-                        <td className="py-4 px-4 text-slate-700 dark:text-slate-300">{item.unitName || "-"}</td>
-                        <td className="py-4 px-4 text-right text-slate-900 dark:text-white font-medium">₹{item.price.toFixed(2)}</td>
+                        <td className="py-4 px-4 text-slate-700 dark:text-slate-300 font-medium">
+                          {item.quantity}
+                        </td>
+                        <td className="py-4 px-4 text-slate-700 dark:text-slate-300">
+                          {item.unitName || "-"}
+                        </td>
+                        <td className="py-4 px-4 text-right text-slate-900 dark:text-white font-medium">
+                          ₹{item.price.toFixed(2)}
+                        </td>
                         <td className="py-4 px-4 text-right font-semibold text-teal-600 dark:text-teal-400">
                           ₹{item.totalPrice.toFixed(2)}
                         </td>
@@ -776,7 +874,9 @@ export default function RecipeDetail() {
                             onClick={() => {
                               setSelectedItemForVendor(item);
                               setShowChangeVendorModal(true);
-                              fetchVendorPricesForRawMaterial(item.rawMaterialId);
+                              fetchVendorPricesForRawMaterial(
+                                item.rawMaterialId,
+                              );
                             }}
                             variant="outline"
                             size="sm"
@@ -804,11 +904,21 @@ export default function RecipeDetail() {
                 <table className="w-full">
                   <thead className="bg-slate-100 dark:bg-slate-700 border-b border-slate-200 dark:border-slate-600">
                     <tr>
-                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">Company Name</th>
-                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">Recipe Name</th>
-                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">Qty</th>
-                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">Unit</th>
-                      <th className="text-center py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">Action</th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">
+                        Company Name
+                      </th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">
+                        Recipe Name
+                      </th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">
+                        Qty
+                      </th>
+                      <th className="text-left py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">
+                        Unit
+                      </th>
+                      <th className="text-center py-3 px-4 font-semibold text-slate-900 dark:text-white text-sm">
+                        Action
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
@@ -818,10 +928,18 @@ export default function RecipeDetail() {
                         className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer"
                         onClick={() => navigate(`/quotation/${q._id}`)}
                       >
-                        <td className="py-4 px-4 font-medium text-slate-900 dark:text-white">{q.companyName}</td>
-                        <td className="py-4 px-4 text-slate-700 dark:text-slate-300">{recipe.name}</td>
-                        <td className="py-4 px-4 text-slate-700 dark:text-slate-300 font-medium">{q.quantity}</td>
-                        <td className="py-4 px-4 text-slate-700 dark:text-slate-300">{recipe.unitName}</td>
+                        <td className="py-4 px-4 font-medium text-slate-900 dark:text-white">
+                          {q.companyName}
+                        </td>
+                        <td className="py-4 px-4 text-slate-700 dark:text-slate-300">
+                          {recipe.name}
+                        </td>
+                        <td className="py-4 px-4 text-slate-700 dark:text-slate-300 font-medium">
+                          {q.quantity}
+                        </td>
+                        <td className="py-4 px-4 text-slate-700 dark:text-slate-300">
+                          {recipe.unitName}
+                        </td>
                         <td className="py-4 px-4 text-center">
                           <Button variant="outline" size="sm">
                             View PDF
@@ -853,7 +971,8 @@ export default function RecipeDetail() {
                       {log.oldValue} → {log.newValue}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {new Date(log.changeDate).toLocaleString()} by {log.changedBy}
+                      {new Date(log.changeDate).toLocaleString()} by{" "}
+                      {log.changedBy}
                     </p>
                   </div>
                 ))}
@@ -869,7 +988,8 @@ export default function RecipeDetail() {
           <div className="bg-card rounded-lg p-6 max-w-sm">
             <h2 className="text-xl font-semibold mb-4">Delete Recipe</h2>
             <p className="text-muted-foreground mb-4">
-              This action cannot be undone. Please enter your password to confirm.
+              This action cannot be undone. Please enter your password to
+              confirm.
             </p>
             <input
               type="password"
@@ -936,25 +1056,34 @@ export default function RecipeDetail() {
               </h3>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Quantity</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">
+                    Quantity
+                  </p>
                   <p className="font-semibold text-slate-900 dark:text-white">
-                    {selectedItemForVendor.quantity} {selectedItemForVendor.unitName}
+                    {selectedItemForVendor.quantity}{" "}
+                    {selectedItemForVendor.unitName}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Current Price</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">
+                    Current Price
+                  </p>
                   <p className="font-semibold text-teal-600 dark:text-teal-400">
                     ₹{selectedItemForVendor.price.toFixed(2)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Total Cost</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">
+                    Total Cost
+                  </p>
                   <p className="font-semibold text-slate-900 dark:text-white">
                     ₹{selectedItemForVendor.totalPrice.toFixed(2)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Current Vendor</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">
+                    Current Vendor
+                  </p>
                   <p className="font-semibold text-slate-900 dark:text-white">
                     {selectedItemForVendor.vendorName || "-"}
                   </p>
@@ -965,16 +1094,24 @@ export default function RecipeDetail() {
             {/* Vendor List */}
             <div className="p-6 space-y-3">
               <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
-                Select New Vendor {vendorPrices.length > 0 && `(${vendorPrices.length})`}
+                Select New Vendor{" "}
+                {vendorPrices.length > 0 && `(${vendorPrices.length})`}
               </h3>
               {vendorPrices.length === 0 ? (
                 <div className="text-center py-8 text-slate-500 dark:text-slate-400">
-                  <p className="text-sm">No vendor history found for this raw material</p>
-                  <p className="text-xs mt-2">This raw material has not been purchased from any vendor yet.</p>
+                  <p className="text-sm">
+                    No vendor history found for this raw material
+                  </p>
+                  <p className="text-xs mt-2">
+                    This raw material has not been purchased from any vendor
+                    yet.
+                  </p>
                 </div>
               ) : (
                 vendorPrices.map((vendorPrice) => {
-                  const vendorDetails = vendors.find((v) => v._id === vendorPrice.vendorId);
+                  const vendorDetails = vendors.find(
+                    (v) => v._id === vendorPrice.vendorId,
+                  );
                   const isCurrentVendor =
                     selectedItemForVendor.vendorId === vendorPrice.vendorId ||
                     selectedItemForVendor.vendorName === vendorPrice.vendorName;
@@ -987,7 +1124,10 @@ export default function RecipeDetail() {
                           : "border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50"
                       }`}
                       onClick={() => {
-                        handleChangeVendor(vendorPrice.vendorId, vendorPrice.price);
+                        handleChangeVendor(
+                          vendorPrice.vendorId,
+                          vendorPrice.price,
+                        );
                       }}
                     >
                       <div className="flex items-start justify-between mb-2">
@@ -1025,16 +1165,22 @@ export default function RecipeDetail() {
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-sm mt-3 pt-3 border-t border-slate-200 dark:border-slate-600">
                         <div>
-                          <p className="text-xs text-slate-600 dark:text-slate-400">Price</p>
+                          <p className="text-xs text-slate-600 dark:text-slate-400">
+                            Price
+                          </p>
                           <p className="font-semibold text-teal-600 dark:text-teal-400">
                             ₹{vendorPrice.price.toFixed(2)}
                           </p>
                         </div>
                         {vendorPrice.lastPurchaseDate && (
                           <div>
-                            <p className="text-xs text-slate-600 dark:text-slate-400">Last Purchase</p>
+                            <p className="text-xs text-slate-600 dark:text-slate-400">
+                              Last Purchase
+                            </p>
                             <p className="font-semibold text-slate-900 dark:text-white">
-                              {new Date(vendorPrice.lastPurchaseDate).toLocaleDateString()}
+                              {new Date(
+                                vendorPrice.lastPurchaseDate,
+                              ).toLocaleDateString()}
                             </p>
                           </div>
                         )}

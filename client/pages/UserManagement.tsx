@@ -44,7 +44,7 @@ export default function UserManagement() {
   const [showForm, setShowForm] = useState(false);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"success" | "error">(
-    "success"
+    "success",
   );
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -122,7 +122,11 @@ export default function UserManagement() {
     e.preventDefault();
     setMessage("");
 
-    if (!formData.username.trim() || !formData.email.trim() || !formData.password) {
+    if (
+      !formData.username.trim() ||
+      !formData.email.trim() ||
+      !formData.password
+    ) {
       setMessage("All fields are required");
       setMessageType("error");
       return;
@@ -164,7 +168,7 @@ export default function UserManagement() {
   const handleDeleteUser = async (userId: string, username: string) => {
     if (
       !window.confirm(
-        `Are you sure you want to delete user "${username}"? This action cannot be undone.`
+        `Are you sure you want to delete user "${username}"? This action cannot be undone.`,
       )
     ) {
       return;
@@ -227,13 +231,13 @@ export default function UserManagement() {
     setSelectedPermissions((prev) =>
       prev.includes(permissionId)
         ? prev.filter((id) => id !== permissionId)
-        : [...prev, permissionId]
+        : [...prev, permissionId],
     );
   };
 
   const paginatedUsers = users.slice(
     (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
+    currentPage * itemsPerPage,
   );
 
   const totalPages = Math.ceil(users.length / itemsPerPage);
@@ -356,7 +360,10 @@ export default function UserManagement() {
                     className="w-full px-4 py-2.5 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                   >
                     {roles.map((role, idx) => (
-                      <option key={`role-${role.role_id}-${idx}`} value={role.role_id}>
+                      <option
+                        key={`role-${role.role_id}-${idx}`}
+                        value={role.role_id}
+                      >
                         {role.role_name}
                       </option>
                     ))}
@@ -371,7 +378,9 @@ export default function UserManagement() {
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {permissions.map((perm, idx) => {
-                    const isChecked = selectedPermissions.includes(perm.permission_id);
+                    const isChecked = selectedPermissions.includes(
+                      perm.permission_id,
+                    );
                     return (
                       <label
                         key={`perm-${perm.permission_id}-${idx}`}
@@ -384,15 +393,19 @@ export default function UserManagement() {
                         <input
                           type="checkbox"
                           checked={isChecked}
-                          onChange={() => handleTogglePermission(perm.permission_id)}
+                          onChange={() =>
+                            handleTogglePermission(perm.permission_id)
+                          }
                           className="w-5 h-5 rounded border-2 border-teal-500 mt-0.5 flex-shrink-0 cursor-pointer accent-teal-500"
                         />
                         <div className="flex-1 min-w-0">
-                          <p className={`text-sm font-medium ${
-                            isChecked
-                              ? "text-teal-700 dark:text-teal-300"
-                              : "text-slate-700 dark:text-slate-300"
-                          }`}>
+                          <p
+                            className={`text-sm font-medium ${
+                              isChecked
+                                ? "text-teal-700 dark:text-teal-300"
+                                : "text-slate-700 dark:text-slate-300"
+                            }`}
+                          >
                             {perm.description}
                           </p>
                           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -542,9 +555,15 @@ export default function UserManagement() {
                     }}
                     className="px-3 py-1.5 rounded-md bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50"
                   >
-                    <option key="items-10" value="10">10</option>
-                    <option key="items-20" value="20">20</option>
-                    <option key="items-30" value="30">30</option>
+                    <option key="items-10" value="10">
+                      10
+                    </option>
+                    <option key="items-20" value="20">
+                      20
+                    </option>
+                    <option key="items-30" value="30">
+                      30
+                    </option>
                   </select>
                 </div>
 

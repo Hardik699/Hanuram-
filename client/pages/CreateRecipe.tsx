@@ -699,12 +699,16 @@ export default function CreateRecipe() {
                         setSelectedRMForItem(rmId);
                         // Auto-fill unit and price
                         if (rmId) {
-                          const selectedRM = rawMaterials.find((rm) => rm._id === rmId);
+                          const selectedRM = rawMaterials.find(
+                            (rm) => rm._id === rmId,
+                          );
                           if (selectedRM) {
                             setItemForm((prev) => ({
                               ...prev,
                               unitId: selectedRM.unitId || "",
-                              price: selectedRM.lastAddedPrice ? selectedRM.lastAddedPrice.toString() : "0",
+                              price: selectedRM.lastAddedPrice
+                                ? selectedRM.lastAddedPrice.toString()
+                                : "0",
                             }));
                           }
                         } else {
@@ -977,11 +981,9 @@ export default function CreateRecipe() {
                             )}
                           </td>
                           <td className="px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white">
-                            {editingItemIndex === index ? (
-                              `₹${(Number(editItemForm.quantity) * Number(editItemForm.price)).toFixed(2)}`
-                            ) : (
-                              `₹${item.totalPrice.toFixed(2)}`
-                            )}
+                            {editingItemIndex === index
+                              ? `₹${(Number(editItemForm.quantity) * Number(editItemForm.price)).toFixed(2)}`
+                              : `₹${item.totalPrice.toFixed(2)}`}
                           </td>
                           <td className="px-4 py-3 text-sm space-x-2 flex">
                             {editingItemIndex === index ? (
