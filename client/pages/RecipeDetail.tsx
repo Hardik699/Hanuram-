@@ -464,7 +464,7 @@ export default function RecipeDetail() {
           <h1 className="text-3xl font-bold">{recipe.name}</h1>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => navigate(`/recipe/edit/${recipeId}`)}
+              onClick={() => navigate(`/recipe/${recipeId}/edit`)}
               className="p-2 hover:bg-secondary rounded-lg transition"
               title="Edit Recipe"
             >
