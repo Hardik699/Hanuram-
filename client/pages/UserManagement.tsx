@@ -530,9 +530,9 @@ export default function UserManagement() {
                     }}
                     className="px-3 py-1.5 rounded-md bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50"
                   >
-                    <option key="10" value="10">10</option>
-                    <option key="20" value="20">20</option>
-                    <option key="30" value="30">30</option>
+                    <option key="items-10" value="10">10</option>
+                    <option key="items-20" value="20">20</option>
+                    <option key="items-30" value="30">30</option>
                   </select>
                 </div>
 
