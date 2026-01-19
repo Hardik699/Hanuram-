@@ -188,8 +188,21 @@ export default function CreateRecipe() {
             yield: recipe.yield?.toString() || "",
             moisturePercentage: recipe.moisturePercentage?.toString() || "",
           });
-          if (recipe.items) {
-            setRecipeItems(recipe.items);
+
+          // Fetch recipe items separately
+          try {
+            const itemsResponse = await fetch(`/api/recipes/${recipeId}/items`);
+            const itemsData = await itemsResponse.json();
+            if (itemsData.success && Array.isArray(itemsData.data)) {
+              setRecipeItems(itemsData.data);
+            } else if (recipe.items) {
+              setRecipeItems(recipe.items);
+            }
+          } catch (itemsError) {
+            console.error("Error fetching recipe items:", itemsError);
+            if (recipe.items) {
+              setRecipeItems(recipe.items);
+            }
           }
         } else {
           navigate("/rmc");
