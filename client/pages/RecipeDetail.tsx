@@ -776,6 +776,7 @@ export default function RecipeDetail() {
                             onClick={() => {
                               setSelectedItemForVendor(item);
                               setShowChangeVendorModal(true);
+                              fetchVendorPricesForRawMaterial(item.rawMaterialId);
                             }}
                             variant="outline"
                             size="sm"
