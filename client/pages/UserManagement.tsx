@@ -370,9 +370,15 @@ export default function UserManagement() {
                   {permissions.map((perm) => (
                     <div
                       key={perm.permission_id}
-                      className="flex items-start gap-3 p-2 rounded hover:bg-slate-100 dark:hover:bg-slate-600/50 transition-colors"
+                      onClick={() => handleTogglePermission(perm.permission_id)}
+                      className="flex items-start gap-3 p-3 rounded cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors border border-transparent hover:border-slate-300 dark:hover:border-slate-500"
                     >
-                      <div className="w-5 h-5 rounded border-2 border-teal-500 bg-teal-50 dark:bg-teal-900/30 mt-0.5 flex-shrink-0" />
+                      <input
+                        type="checkbox"
+                        checked={selectedPermissions.includes(perm.permission_id)}
+                        onChange={() => handleTogglePermission(perm.permission_id)}
+                        className="w-5 h-5 rounded border-2 border-teal-500 mt-0.5 flex-shrink-0 cursor-pointer accent-teal-500"
+                      />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
                           {perm.description}
