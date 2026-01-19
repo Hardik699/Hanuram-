@@ -965,60 +965,84 @@ export default function RecipeDetail() {
             {/* Vendor List */}
             <div className="p-6 space-y-3">
               <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
-                Select New Vendor
+                Select New Vendor {vendorPrices.length > 0 && `(${vendorPrices.length})`}
               </h3>
-              {vendors.map((vendor) => {
-                const isCurrentVendor =
-                  selectedItemForVendor.vendorId === vendor._id ||
-                  selectedItemForVendor.vendorName === vendor.name;
-                return (
-                  <div
-                    key={vendor._id}
-                    className={`border rounded-lg p-4 cursor-pointer transition-all ${
-                      isCurrentVendor
-                        ? "border-teal-500 bg-teal-50 dark:bg-teal-900/20"
-                        : "border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50"
-                    }`}
-                    onClick={() => {
-                      handleChangeVendor(vendor._id, selectedItemForVendor.price);
-                    }}
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <p
-                          className={`font-semibold ${
-                            isCurrentVendor
-                              ? "text-teal-700 dark:text-teal-300"
-                              : "text-slate-900 dark:text-white"
-                          }`}
-                        >
-                          {vendor.name}
-                          {isCurrentVendor && (
-                            <span className="ml-2 text-xs bg-teal-600 text-white px-2 py-1 rounded">
-                              Current
-                            </span>
+              {vendorPrices.length === 0 ? (
+                <div className="text-center py-8 text-slate-500 dark:text-slate-400">
+                  <p className="text-sm">No vendor history found for this raw material</p>
+                  <p className="text-xs mt-2">This raw material has not been purchased from any vendor yet.</p>
+                </div>
+              ) : (
+                vendorPrices.map((vendorPrice) => {
+                  const vendorDetails = vendors.find((v) => v._id === vendorPrice.vendorId);
+                  const isCurrentVendor =
+                    selectedItemForVendor.vendorId === vendorPrice.vendorId ||
+                    selectedItemForVendor.vendorName === vendorPrice.vendorName;
+                  return (
+                    <div
+                      key={`vendor-${vendorPrice.vendorId}`}
+                      className={`border rounded-lg p-4 cursor-pointer transition-all ${
+                        isCurrentVendor
+                          ? "border-teal-500 bg-teal-50 dark:bg-teal-900/20"
+                          : "border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50"
+                      }`}
+                      onClick={() => {
+                        handleChangeVendor(vendorPrice.vendorId, vendorPrice.price);
+                      }}
+                    >
+                      <div className="flex items-start justify-between mb-2">
+                        <div className="flex-1">
+                          <p
+                            className={`font-semibold ${
+                              isCurrentVendor
+                                ? "text-teal-700 dark:text-teal-300"
+                                : "text-slate-900 dark:text-white"
+                            }`}
+                          >
+                            {vendorPrice.vendorName}
+                            {isCurrentVendor && (
+                              <span className="ml-2 text-xs bg-teal-600 text-white px-2 py-1 rounded">
+                                Current
+                              </span>
+                            )}
+                          </p>
+                          {vendorDetails?.contactPerson && (
+                            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                              Contact: {vendorDetails.contactPerson}
+                            </p>
                           )}
-                        </p>
-                        {vendor.contactPerson && (
-                          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                            Contact: {vendor.contactPerson}
+                          {vendorDetails?.email && (
+                            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                              {vendorDetails.email}
+                            </p>
+                          )}
+                          {vendorDetails?.phone && (
+                            <p className="text-sm text-slate-600 dark:text-slate-400">
+                              {vendorDetails.phone}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 text-sm mt-3 pt-3 border-t border-slate-200 dark:border-slate-600">
+                        <div>
+                          <p className="text-xs text-slate-600 dark:text-slate-400">Price</p>
+                          <p className="font-semibold text-teal-600 dark:text-teal-400">
+                            ₹{vendorPrice.price.toFixed(2)}
                           </p>
-                        )}
-                        {vendor.email && (
-                          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                            {vendor.email}
-                          </p>
-                        )}
-                        {vendor.phone && (
-                          <p className="text-sm text-slate-600 dark:text-slate-400">
-                            {vendor.phone}
-                          </p>
+                        </div>
+                        {vendorPrice.lastPurchaseDate && (
+                          <div>
+                            <p className="text-xs text-slate-600 dark:text-slate-400">Last Purchase</p>
+                            <p className="font-semibold text-slate-900 dark:text-white">
+                              {new Date(vendorPrice.lastPurchaseDate).toLocaleDateString()}
+                            </p>
+                          </div>
                         )}
                       </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
           </div>
         </Modal>
