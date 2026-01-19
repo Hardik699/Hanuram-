@@ -221,6 +221,14 @@ export default function UserManagement() {
     return roles.find((r) => r.role_id === roleId)?.role_name || "Unknown";
   };
 
+  const handleTogglePermission = (permissionId: number) => {
+    setSelectedPermissions((prev) =>
+      prev.includes(permissionId)
+        ? prev.filter((id) => id !== permissionId)
+        : [...prev, permissionId]
+    );
+  };
+
   const paginatedUsers = users.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
